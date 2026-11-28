@@ -6,8 +6,13 @@
 	#define Type_SAFE BUILD_SAFE
 #endif
 
+#ifndef Type_VALIDATE_SC
+	#define Type_VALIDATE_SC Type_SAFE
+#endif
+
 #include "TypePtr.h"
 #include "TypeHash.h"
+#include "TypeAttrib.h"
 
 typedef STRUCTDECL(Type);
 typedef struct {
@@ -15,6 +20,8 @@ typedef struct {
 	AlcRes (*copy)(TypePtr this, IARG(Alc, alc), Type *out_copy);
 	AlcRes (*destroy)(TypePtr this, IARG(Alc, alc));
 	TypeHash (*hash)(TypePtr this, TypeHash base);
+	TypeAttrib (*attrib)(TypePtr this, TypeAttrib base);
+	void (*info)(TypePtr this, const Arch *arch, TypeInfo *io_info);
 	bool (*equal)(TypePtr this, TypePtr other);
 	bool (*lmatch)(TypePtr this, IARG(Type, other));
 	bool (*rmatch)(TypePtr this, IARG(Type, other));
@@ -115,7 +122,7 @@ Type Type_const(Type this) {
 			return Type_setsc_(this, TypeSc_Const);
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -131,7 +138,7 @@ bool Type_isconst(Type this) {
 			return false;
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -147,7 +154,7 @@ Type Type_move(Type this) {
 			return Type_setsc_(this, TypeSc_Move);
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -163,7 +170,7 @@ bool Type_ismove(Type this) {
 			return true;
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -179,7 +186,7 @@ Type Type_clone(Type this) {
 			return Type_setsc_(this, TypeSc_Clone);
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -195,7 +202,7 @@ bool Type_isclone(Type this) {
 			return true;
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -213,7 +220,7 @@ AlcRes Type_copy(Type this, Alc alc, Type *out_copy) {
 			return Type_iface(this)->copy(Type_this(this), IPASS(Alc, alc), out_copy);
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -228,7 +235,7 @@ AlcRes Type_destroy(Type this, Alc alc) {
 			return Type_iface(this)->destroy(Type_this(this), IPASS(Alc, alc));
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -240,21 +247,21 @@ Fmt Type_asFmt(Type this) {
 
 TypeHash Type_hash(Type this, TypeHash base) {
 	auto const thisp = Type_this(this);
+	auto const id = Type_id(this);
+	base = Type_HASH(base, id);
 
 	switch (Type_sc(this)) {
 		case TypeSc_Enum:
-			auto const id = Type_id(this);
-			auto const val = TypePtr_ptr(thisp);
-			return Type_HASH(Type_HASH(TypeHash_base, id), (usize)val);
+			return Type_HASH(base, (usize)thisp);
 
 		case TypeSc_Const:
 		case TypeSc_Copy:
 		case TypeSc_Clone:
 		case TypeSc_Move:
-			return Type_iface(this)->hash(Type_this(this), base);
+			return Type_iface(this)->hash(thisp, base);
 
 		default:
-			UNREACHABLE(Type_SAFE);
+			UNREACHABLE(Type_VALIDATE_SC);
 	}
 }
 
@@ -277,4 +284,12 @@ bool Type_lmatch(Type this, Type other) {
 
 bool Type_rmatch(Type this, Type other) {
 	return Type_iface(this)->rmatch(Type_this(this), IPASS(Type, other));
+}
+
+void Type_info(Type this, const Arch *arch, TypeInfo *io_info) {
+	Type_iface(this)->info(Type_this(this), arch, io_info);
+}
+
+TypeAttrib Type_attrib(Type this, TypeAttrib base) {
+	return Type_iface(this)->attrib(Type_this(this), base);
 }

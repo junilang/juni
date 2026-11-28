@@ -4,9 +4,10 @@
 #include <silver_algo.h>
 #include <silver_fs.h>
 
-//#include "util/_include.h"
-//#include "parser/_include.h"
-#include "typing/_include.h"
+#include "juni_util.h"
+#include "juni_arch.h"
+#include "juni_typing.h"
+#include "juni_parser.h"
 
 #if BUILD_TESTING
 	#include <silver_test.h>

@@ -23,6 +23,12 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 	} \
 	bool IType_##N##_rmatch(TypePtr this, IARG(Type, other)) { \
 		return N##_lmatch(this, IPASS(Type, other)); \
+	} \
+	void IType_##N##_info(TypePtr this, const Arch *arch, TypeInfo *io_info) { \
+		N##_info(this, arch, io_info); \
+	} \
+	TypeAttrib IType_##N##_attrib(TypePtr this, TypeAttrib base) { \
+		N##_attrib(this, base); \
 	}
 
 #define IType_GENERATE_METHODS(N) \
@@ -52,6 +58,8 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 		.equal = &IType_##N##_equal, \
 		.lmatch = &IType_##N##_lmatch, \
 		.rmatch = &IType_##N##_rmatch, \
+		.info = &IType_##N##_info, \
+		.attrib = &IType_##N##_attrib, \
 	};
 
 #define IType_GENERATE_ENUM_INTERFACE(N) \
@@ -63,6 +71,8 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 		.equal = &IType_equal_stub_, \
 		.lmatch = &IType_##N##_lmatch, \
 		.rmatch = &IType_##N##_rmatch, \
+		.info = &IType_##N##_info, \
+		.attrib = &IType_##N##_attrib, \
 	};
 
 #define IType_DECLARE(N, T) \
