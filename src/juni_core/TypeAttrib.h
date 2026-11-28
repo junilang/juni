@@ -1,8 +1,8 @@
 typedef u32 TypeAttrib; enum {
 	FLAGS_DEF(TypeAttrib,
-		Meta,
-		Type,
+		Modify,
 		Qualifier,
-		QualifierPlaceholder
 	)
 };
+
+constexpr TypeAttrib TypeAttrib_null = 0;

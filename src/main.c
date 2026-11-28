@@ -4,9 +4,11 @@
 #include <silver_algo.h>
 #include <silver_fs.h>
 
+#undef UNREACHABLE_DEFAULT_GUARD
+#define UNREACHABLE_DEFEAULT_GUARD BUILD_SAFE
+
 #include "juni_util.h"
-#include "juni_arch.h"
-#include "juni_typing.h"
+#include "juni_core.h"
 #include "juni_parser.h"
 
 #if BUILD_TESTING

@@ -20,11 +20,10 @@ typedef struct {
 	AlcRes (*copy)(TypePtr this, IARG(Alc, alc), Type *out_copy);
 	AlcRes (*destroy)(TypePtr this, IARG(Alc, alc));
 	TypeHash (*hash)(TypePtr this, TypeHash base);
-	TypeAttrib (*attrib)(TypePtr this, TypeAttrib base);
-	void (*info)(TypePtr this, const Arch *arch, TypeInfo *io_info);
+	TypeAttrib (*attrib)(TypePtr this, TypeAttrib base, bool mod);
+	void (*info)(TypePtr this, const Arch *arch, TypeInfo *io_info, bool mod);
 	bool (*equal)(TypePtr this, TypePtr other);
-	bool (*lmatch)(TypePtr this, IARG(Type, other));
-	bool (*rmatch)(TypePtr this, IARG(Type, other));
+	bool (*match)(TypePtr this, IARG(Type, other), bool from);
 } IType;
 
 #if Type_PTRTAG
@@ -43,9 +42,10 @@ typedef struct {
 
 	enum {
 		IType_NullType_ID,
-		IType_SetType_ID,
-		IType_UnionType_ID,
 		IType_PrimitiveType_ID,
+		IType_QualifierType_ID,
+		IType_PointerType_ID,
+		IType_ControlType_ID,
 		IType_reserved
 	};
 
@@ -78,6 +78,12 @@ typedef struct {
 		};
 	}
 
+	#define CONSTEXPR_Type_upcastenum(N, V) \
+		{.raw_value=CONSTEXPR_ptrtag(CONSTEXPR_TypePtr_fromenum(V, TypeSc_Enum), IType_##N##_ID)}
+
+	#define CONSTEXPR_Type_upcast(N, V) \
+		{.raw_value=CONSTEXPR_ptrtag(CONSTEXPR_TypePtr_fromptr(V, TypeSc_Const), IType_##N##_ID)}
+
 #else
 	struct Type {
 		TypePtr this;
@@ -107,6 +113,12 @@ typedef struct {
 			.iface = iface
 		};
 	}
+
+	#define CONSTEXPR_Type_upcastenum(N, V) \
+		{.this=(Ptr)(usize)CONSTEXPR_TypePtr_fromenum(V, TypeSc_Enum), .iface=&IType_##N}
+
+	#define CONSTEXPR_Type_upcast(N, V) \
+		{.this=(Ptr)(usize)CONSTEXPR_TypePtr_fromptr(V, TypeSc_Const), .iface=&IType_##N}
 
 #endif
 
@@ -278,18 +290,32 @@ bool Type_equal(Type this, Type other) {
 	return Type_iface(this)->equal(thisp, otherp);
 }
 
-bool Type_lmatch(Type this, Type other) {
-	return Type_iface(this)->lmatch(Type_this(this), IPASS(Type, other));
+bool Type_matchto(Type this, Type other) {
+	return Type_iface(this)->match(Type_this(this), IPASS(Type, other), false);
 }
 
-bool Type_rmatch(Type this, Type other) {
-	return Type_iface(this)->rmatch(Type_this(this), IPASS(Type, other));
+bool Type_matchfrom(Type this, Type other) {
+	return Type_iface(this)->match(Type_this(this), IPASS(Type, other), true);
 }
 
-void Type_info(Type this, const Arch *arch, TypeInfo *io_info) {
-	Type_iface(this)->info(Type_this(this), arch, io_info);
+void Type_info(Type this, const Arch *arch, TypeInfo *out_info) {
+	Type_iface(this)->info(Type_this(this), arch, out_info, false);
 }
 
-TypeAttrib Type_attrib(Type this, TypeAttrib base) {
-	return Type_iface(this)->attrib(Type_this(this), base);
+void Type_modinfo(Type this, const Arch *arch, TypeInfo *io_info) {
+	Type_iface(this)->info(Type_this(this), arch, io_info, true);
 }
+
+TypeAttrib Type_attrib(Type this) {
+	return Type_iface(this)->attrib(Type_this(this), 0, false);
+}
+
+TypeAttrib Type_modattrib(Type this, TypeAttrib base) {
+	return Type_iface(this)->attrib(Type_this(this), base, true);
+}
+
+bool Type_isqualifier(Type this) {
+	return Type_iface(this)->attrib(Type_this(this), 0, false) & FLAG(TypeAttrib_Qualifier);
+}
+
+bool Type_isnull(Type this);

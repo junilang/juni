@@ -55,7 +55,7 @@ void VirtualArch_TypeInfo_union(TypeInfo *io, const TypeInfo *src) {
 		io->size = size;
 }
 
-const Arch VirtualArch = {
+const Arch VirtualArch_ = {
 	.type = ArchType_Virtual,
 	.endian = VirtualArch_endian,
 	.minalign = VirtualArch_minalign,
@@ -76,3 +76,5 @@ const Arch VirtualArch = {
 	.TypeInfo_append = &VirtualArch_TypeInfo_append,
 	.TypeInfo_union = &VirtualArch_TypeInfo_union,
 };
+
+auto const VirtualArch = &VirtualArch_;

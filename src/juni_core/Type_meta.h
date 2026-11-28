@@ -1,34 +1,34 @@
 AlcRes IType_destroy_stub_(TypePtr this, IARG(Alc, alc)) {
-	PANIC("should not be called");
+	UNREACHABLE(Type_SAFE);
 }
 
 AlcRes IType_copy_stub_(TypePtr this, IARG(Alc, alc), Type *out_copy) {
-	PANIC("should not be called");
+	UNREACHABLE(Type_SAFE);
 }
 
 TypeHash IType_hash_stub_(TypePtr this, TypeHash base) {
-	PANIC("should not be called");
+	UNREACHABLE(Type_SAFE);
 }
 
 bool IType_equal_stub_(TypePtr this, TypePtr other) {
-	PANIC("should not be called");
+	UNREACHABLE(Type_SAFE);
 }
 
 #define IType_GENERATE_COMMON_METHODS(N) \
 	void IType_##N##_asFmt(TypePtr this, Fmt *out_fmt) { \
 		*out_fmt = N##_asTypeFmt(this); \
 	} \
-	bool IType_##N##_lmatch(TypePtr this, IARG(Type, other)) { \
-		return N##_lmatch(this, IPASS(Type, other)); \
+	bool IType_##N##_match(TypePtr this, IARG(Type, other), bool from) { \
+		if (from) return N##_matchfrom(this, IWRAP(Type, other)); \
+		else return N##_matchto(this, IWRAP(Type, other)); \
 	} \
-	bool IType_##N##_rmatch(TypePtr this, IARG(Type, other)) { \
-		return N##_lmatch(this, IPASS(Type, other)); \
+	void IType_##N##_info(TypePtr this, const Arch *arch, TypeInfo *io_info, bool mod) { \
+		if (mod) N##_modinfo(this, arch, io_info); \
+		else N##_info(this, arch, io_info); \
 	} \
-	void IType_##N##_info(TypePtr this, const Arch *arch, TypeInfo *io_info) { \
-		N##_info(this, arch, io_info); \
-	} \
-	TypeAttrib IType_##N##_attrib(TypePtr this, TypeAttrib base) { \
-		N##_attrib(this, base); \
+	TypeAttrib IType_##N##_attrib(TypePtr this, TypeAttrib base, bool mod) { \
+		if (mod) return N##_modattrib(this, base); \
+		else return N##_attrib(this); \
 	}
 
 #define IType_GENERATE_METHODS(N) \
@@ -56,8 +56,7 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 		.destroy = &IType_##N##_destroy, \
 		.hash = &IType_##N##_hash, \
 		.equal = &IType_##N##_equal, \
-		.lmatch = &IType_##N##_lmatch, \
-		.rmatch = &IType_##N##_rmatch, \
+		.match = &IType_##N##_match, \
 		.info = &IType_##N##_info, \
 		.attrib = &IType_##N##_attrib, \
 	};
@@ -69,8 +68,7 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 		.destroy = &IType_destroy_stub_, \
 		.hash = &IType_hash_stub_, \
 		.equal = &IType_equal_stub_, \
-		.lmatch = &IType_##N##_lmatch, \
-		.rmatch = &IType_##N##_rmatch, \
+		.match = &IType_##N##_match, \
 		.info = &IType_##N##_info, \
 		.attrib = &IType_##N##_attrib, \
 	};
@@ -92,6 +90,8 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 			return (Type){.value=ptrtag(TypePtr_fromenum(this), IType_##N##_ID)}; \
 		}
 
+	#define IType_ID(N) IType_##N##_ID
+
 #else
 	#define IType_REGISTER(N)
 	#define IType_REGISTER_KNOWN(N)
@@ -105,18 +105,28 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 		Type N##_asType(E this) { \
 			return (Type){.value=TypePtr_fromenum(this),.iface=&IType_##N}; \
 		}
+
+	#define IType_ID(N) ((TypeId)&IType_##N)
+
 #endif
+
+#define IType_GENERATE_IS(N) \
+	bool N##_is(Type this) { \
+		return Type_id(this) == IType_ID(N); \
+	}
 
 #define IType_GENERATE_(N, P, REGISTER) \
 	IType_GENERATE_METHODS(N) \
 	IType_GENERATE_INTERFACE(N) \
 	IType_GENERATE_UPCAST(N, P) \
+	IType_GENERATE_IS(N) \
 	REGISTER(N)
 
 #define IType_GENERATE_ENUM_(N, E, REGISTER) \
 	IType_GENERATE_ENUM_METHODS(N) \
 	IType_GENERATE_ENUM_INTERFACE(N) \
 	IType_GENERATE_ENUM_UPCAST(N, E) \
+	IType_GENERATE_IS(N) \
 	REGISTER(N)
 
 #define IType_GENERATE(N, P) \

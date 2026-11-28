@@ -22,22 +22,28 @@ Fmt PrimitiveType_asTypeFmt(TypePtr vthis) {
 	return PrimitiveType_asFmt((PrimitiveType)TypePtr_enum(vthis));
 }
 
-bool PrimitiveType_lmatch(TypePtr vthis, Type other) {
-	return false;
+bool PrimitiveType_matchfrom(TypePtr vthis, Type other) {
+	PANIC("TODO");
 }
 
-bool PrimitiveType_rmatch(TypePtr vthis, Type other) {
-	return false;
+bool PrimitiveType_matchto(TypePtr vthis, Type other) {
+	PANIC("TODO");
 }
 
-TypeAttrib PrimitiveType_attrib(TypePtr vthis, TypeAttrib base) {
+TypeAttrib PrimitiveType_attrib(TypePtr vthis) {
 	auto const this = (PrimitiveType)TypePtr_enum(vthis);
 	return PrimitiveType_attribdata[this];
+}
+
+TypeAttrib PrimitiveType_modattrib(TypePtr vthis, TypeAttrib base) {
+	return base;
 }
 
 void PrimitiveType_info(TypePtr vthis, const Arch *arch, TypeInfo *out_info) {
 	auto const this = (PrimitiveType)TypePtr_enum(vthis);
 	memcpy(out_info, &PrimitiveType_infodata[this], sizeof(TypeInfo));
 }
+
+void PrimitiveType_modinfo(TypePtr vthis, const Arch *arch, TypeInfo *io_info) {};
 
 IType_GENERATE_ENUM_KNOWN(PrimitiveType, PrimitiveType)

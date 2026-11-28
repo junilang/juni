@@ -45,3 +45,9 @@ TypePtr TypePtr_fromenum(usize this) {
 
 	return (TypePtr)(this << TypeSc_width);
 }
+
+#define CONSTEXPR_TypePtr_fromptr(this, sc) \
+	((usize)(this) | (sc))
+
+#define CONSTEXPR_TypePtr_fromenum(this, sc) \
+	(((usize)(this) << TypeSc_width) | (sc))
