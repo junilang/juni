@@ -2,7 +2,7 @@ typedef struct {
 	Type type;
 } PointerType;
 
-static_assert(_Alignof(PointerType) >= Type_align);
+static_assert(_Alignof(PointerType) >= Type_minalign);
 
 SinkRes PointerType_fmt(const PointerType *this, FmtSpec spec, Sink sink) {
 	return PRINT(sink, "@", Type_asFmt(this->type));
@@ -52,7 +52,7 @@ AlcRes PointerType_destroy(TypePtr vthis, Alc alc) {
 	auto res = Type_destroy(this->type, alc);
 	if (res) return res;
 
-	return AlcPtr_get(Alc_invoke(alc, AlcReq_delete, nullptr, this));
+	return Alc_delete(alc, this);
 }
 
 bool PointerType_matchfrom(TypePtr vthis, Type other) {

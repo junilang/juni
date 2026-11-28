@@ -8,7 +8,7 @@ typedef enum : u8 {
 
 constexpr auto TypeSc_width = 3;
 constexpr usize TypeSc_mask = FIELD_MASK_LOWER(usize, TypeSc_width);
-constexpr ualign Type_align = TypeSc_mask + 1;
+constexpr ualign Type_minalign = TypeSc_mask + 1;
 
 #if Type_PTRTAG
 	constexpr usize TypePtr_maxenum = ptrtag_addr_mask >> TypeSc_width;

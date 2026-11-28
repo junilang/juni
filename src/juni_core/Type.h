@@ -46,6 +46,7 @@ typedef struct {
 		IType_QualifierType_ID,
 		IType_PointerType_ID,
 		IType_ControlType_ID,
+		IType_SetType_ID,
 		IType_reserved
 	};
 

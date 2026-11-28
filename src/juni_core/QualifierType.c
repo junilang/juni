@@ -3,7 +3,7 @@ typedef struct {
 	Type qual;
 } QualifierType;
 
-static_assert(_Alignof(QualifierType) >= Type_align);
+static_assert(_Alignof(QualifierType) >= Type_minalign);
 
 SinkRes QualifierType_fmt(const QualifierType *this, FmtSpec spec, Sink sink) {
 	return PRINT(sink, Type_asFmt(this->type),"[",Type_asFmt(this->qual),"]");
@@ -59,7 +59,7 @@ AlcRes QualifierType_destroy(TypePtr vthis, Alc alc) {
 	res = Type_destroy(this->qual, alc);
 	if (res) return res;
 
-	return AlcPtr_get(Alc_invoke(alc, AlcReq_delete, nullptr, this));
+	return Alc_delete(alc, this);
 }
 
 bool QualifierType_matchfrom(TypePtr vthis, Type other) {
