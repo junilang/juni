@@ -35,7 +35,7 @@ AlcRes PointerType_copy(TypePtr vthis, Alc alc, Type *out_copy) {
 	auto const ptr = Alc_invoke(alc,
 		AlcReq_new(sizeof(PointerType), _Alignof(PointerType), Type_SAFE)
 	, nullptr, nullptr);
-	auto res = AlcPtr_get(ptr);
+	auto res = AlcPtr_getres(ptr);
 	if (res) return res;
 
 	auto const copy = (PointerType*)ptr;
@@ -101,11 +101,11 @@ AlcPtr PointerType_create(Alc alc, Type type) {
 	auto const ptr = Alc_invoke(alc,
 		AlcReq_new(sizeof(PointerType), _Alignof(PointerType), Type_SAFE)
 	, nullptr, nullptr);
-	if (AlcPtr_check(ptr)) return ptr;
+	if (AlcPtr_getres(ptr)) return ptr;
 	auto const this = (PointerType*)ptr;
 
 	auto res = Type_copy(type, alc, &this->type);
-	if (res) return AlcPtr_set(res);
+	if (res) return AlcPtr_setres(res);
 
 	return (AlcPtr)this;
 }

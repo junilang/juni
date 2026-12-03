@@ -38,7 +38,7 @@ AlcRes QualifierType_copy(TypePtr vthis, Alc alc, Type *out_copy) {
 	auto const ptr = Alc_invoke(alc,
 		AlcReq_new(sizeof(QualifierType), _Alignof(QualifierType), Type_SAFE)
 	, nullptr, nullptr);
-	auto res = AlcPtr_get(ptr);
+	auto res = AlcPtr_getres(ptr);
 	if (res) return res;
 
 	auto const copy = (QualifierType*)ptr;
@@ -62,12 +62,25 @@ AlcRes QualifierType_destroy(TypePtr vthis, Alc alc) {
 	return Alc_delete(alc, this);
 }
 
-bool QualifierType_matchfrom(TypePtr vthis, Type other) {
+bool QualifierType_matchfrom(TypePtr vthis, Type vother) {
 	PANIC("TODO");
+
+	const QualifierType *const this = TypePtr_ptr(vthis);
+
+	if (QualifierType_is(vother)) {
+		const QualifierType *const other = TypePtr_ptr(Type_this(vother));
+		return Type_matchfrom(this->type, other->type) && Type_matchfrom(this->qual, other->qual);
+	}
+
+	if (Type_matchfrom(this->type, vother) && Type_matchfrom(this->qual, NullType))
+		return true;
+
+	return false;
 }
 
 bool QualifierType_matchto(TypePtr vthis, Type other) {
 	PANIC("TODO");
+	return false;
 }
 
 TypeHash QualifierType_hash(TypePtr vthis, TypeHash base) {
@@ -112,14 +125,14 @@ AlcPtr QualifierType_create(Alc alc, Type type, Type qual) {
 	auto const ptr = Alc_invoke(alc,
 		AlcReq_new(sizeof(QualifierType), _Alignof(QualifierType), Type_SAFE)
 	, nullptr, nullptr);
-	if (AlcPtr_check(ptr)) return ptr;
+	if (AlcPtr_getres(ptr)) return ptr;
 	auto const this = (QualifierType*)ptr;
 
 	auto res = Type_copy(type, alc, &this->type);
-	if (res) return AlcPtr_set(res);
+	if (res) return AlcPtr_setres(res);
 
 	res = Type_copy(qual, alc, &this->qual);
-	if (res) return AlcPtr_set(res);
+	if (res) return AlcPtr_setres(res);
 
 	return (AlcPtr)this;
 }

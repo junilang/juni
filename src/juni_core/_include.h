@@ -11,13 +11,11 @@
 	#include "TypeSet.h"
 
 	#include "NullType.c"
+	#include "UnionType.c"
 	#include "PrimitiveType.c"
 	#include "QualifierType.c"
 	#include "PointerType.c"
 
-	#include "SetType.h"
-
-
-
+	#include "TypeSet.c"
 
 #endif

@@ -42,11 +42,11 @@ typedef struct {
 
 	enum {
 		IType_NullType_ID,
+		IType_UnionType_ID,
 		IType_PrimitiveType_ID,
 		IType_QualifierType_ID,
 		IType_PointerType_ID,
 		IType_ControlType_ID,
-		IType_SetType_ID,
 		IType_reserved
 	};
 
@@ -56,6 +56,14 @@ typedef struct {
 
 	TypePtr Type_this(Type this) {
 		return ptrstrip(this.value);
+	}
+
+	Ptr Type_data(Type this) {
+		return TypePtr_ptr(Type_this(this));
+	}
+
+	usize Type_enum(Type this) {
+		return TypePtr_enum(Type_this(this));
 	}
 
 	TypeId Type_id(Type this) {
@@ -318,5 +326,3 @@ TypeAttrib Type_modattrib(Type this, TypeAttrib base) {
 bool Type_isqualifier(Type this) {
 	return Type_iface(this)->attrib(Type_this(this), 0, false) & FLAG(TypeAttrib_Qualifier);
 }
-
-bool Type_isnull(Type this);

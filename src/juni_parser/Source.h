@@ -67,7 +67,7 @@ AlcRes Source_create(
 	};
 
 	auto ptr = Alc_invoke(alc, &req, nullptr, nullptr);
-	auto res = AlcPtr_get(ptr);
+	auto res = AlcPtr_getres(ptr);
 	if (res) return res;
 
 	auto this = (SourceData*)ptr;

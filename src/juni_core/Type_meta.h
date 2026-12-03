@@ -74,7 +74,8 @@ bool IType_equal_stub_(TypePtr this, TypePtr other) {
 	};
 
 #define IType_DECLARE(N, T) \
-	Type N##_asType(T this);
+	Type N##_asType(T this); \
+	bool N##_is(Type this);
 
 #if Type_PTRTAG
 	#define IType_REGISTER(N) IFACEDB_REGISTER(IType, N)
