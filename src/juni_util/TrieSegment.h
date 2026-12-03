@@ -170,7 +170,7 @@ TrieRes TrieSegment_set_(
 		branch->map[chr_a / 64] |= 1ull << (chr_a % 64);
 		branch->map[chr_b / 64] |= 1ull << (chr_b % 64);
 
-		auto const stub = XUNWRAP(Trie_create_(alc, value, segment + 1, segment_size - 1));
+		auto const stub = XUNWRAP(Trie_create(alc, value, segment + 1, segment_size - 1));
 
 		if (chr_a < chr_b) {
 			branch->next[0] = rest;

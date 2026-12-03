@@ -35,6 +35,8 @@ usize TrieBranch_alcsize(uint nbranches) {
 }
 
 typedef u32 TrieSize;
+constexpr auto TrieSize_width = 32;
+constexpr auto TrieSize_max = u32_max;
 typedef struct {
 	Ptr value;
 	Trie next;
