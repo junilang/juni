@@ -1,52 +1,4 @@
-AlcRes TypeSet_resize_(TypeSet *this, TypeSetSize new_capacity) {
-	auto const elements = this->elements;
-	AlcReq req =
-		AlcReq_size(sizeof(TypeSetElement) * new_capacity) |
-		AlcReq_align(_Alignof(TypeSetElement))
-	;
-
-	if (elements)
-		req |= FIELD(AlcIntent, Resize);
-	else
-		req |= FIELD(AlcIntent, New);
-
-
-	auto const ptr = Alc_invoke(this->alc, req, nullptr, elements);
-	auto const res = AlcPtr_getres(ptr);
-	if (res) return res;
-
-	this->elements = (Ptr)ptr;
-	this->capacity = new_capacity;
-	return AlcRes_Ok;
-}
-
-TypeSc TypeSet_resolvesc_(TypeSc parent, TypeSc child) {
-	if (child == TypeSc_Enum) return TypeSc_Enum;
-
-	if (parent == TypeSc_Const) return TypeSc_Const;
-	if (child == TypeSc_Const) return TypeSc_Const;
-
-	if (parent == TypeSc_Copy) return child;
-	if (child == TypeSc_Copy) return parent;
-
-	return child;
-}
-
-bool TypeSet_promote_(TypeSc from, TypeSc to) {
-	if (from == TypeSc_Enum) return false;
-
-	if (from == TypeSc_Const) return false;
-	if (to == TypeSc_Const) return true;
-
-	if (from == TypeSc_Move) return false;
-	if (to == TypeSc_Move) return true;
-
-	if (to == TypeSc_Clone) return false;
-	if (from == TypeSc_Clone) return true;
-
-	return false;
-}
-
+[[nodiscard]]
 AlcRes TypeSet_add(
 	TypeSet *this, Type *types, TypeSetSize types_size, TypeSetArgs args
 ) {
@@ -120,6 +72,8 @@ AlcRes TypeSet_add(
 			case TypeSc_Clone:
 				type = Type_clone(type);
 				break;
+			case TypeSc_Enum:
+			case TypeSc_Copy:
 		}
 		it->type = type;
 

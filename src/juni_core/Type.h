@@ -326,3 +326,13 @@ TypeAttrib Type_modattrib(Type this, TypeAttrib base) {
 bool Type_isqualifier(Type this) {
 	return Type_iface(this)->attrib(Type_this(this), 0, false) & FLAG(TypeAttrib_Qualifier);
 }
+
+AlcRes Type_destroyarray(Alc alc, Type *arr, usize arr_size) {
+	auto const end = arr + arr_size;
+	for (; arr < end; arr++) {
+		auto const res = Type_destroy(*arr, alc);
+		if (res) return res;
+	}
+
+	return AlcRes_Ok;
+}
