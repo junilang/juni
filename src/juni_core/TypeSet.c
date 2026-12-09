@@ -56,10 +56,8 @@ AlcRes TypeSet_add(
 		if (0) insert_before:
 			memmove(it + 1, it, (usize)end - (usize)it);
 
-		// increment set size when inserting element
-		this->size = size + 1;
-
 		insert:;
+
 		if (sc != child_sc) switch (child_sc) {
 			default:
 				UNREACHABLE(Type_VALIDATE_SC);
@@ -83,6 +81,7 @@ AlcRes TypeSet_add(
 			it->src = nullptr;
 
 		it->hash = hash;
+		this->size = size + 1;
 
 		continue;
 
