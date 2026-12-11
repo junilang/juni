@@ -7,7 +7,7 @@ typedef struct {
 	_Alignas(usize) ubyte data[];
 } SourceData;
 
-usize SourceData_ZZallocsize(usize data_size, u16 name_size) {
+usize SourceData_alcsize(usize data_size, u16 name_size) {
 	return __builtin_offsetof(SourceData, data) + data_size + name_size;
 }
 
@@ -38,9 +38,6 @@ SourceRef SourceRef_const(SourceRef ref) {
 	return (SourceRef){ .value = Arc_const(ref.value) };
 }
 
-
-
-
 String Source_name(const SourceData *this) {
 	return (String) {
 		.data = this->data + this->data_size,
@@ -60,43 +57,26 @@ const ubyte *Source_end(const SourceData *this) {
 	return this->data + this->data_size;
 }
 
-String Source_at(Source rthis, usize offset) {
-	auto this = Source_data(rthis);
-
-	#if BUILD_SAFE
-		if (this->data + offset > this->data_end) PANIC("offset overflow");
-	#endif
-
-	return (StringSpan) {
-		.begin = this->data + offset,
-		.end = this->data_end
-	};
-}
-
 AlcRes Source_create(
 	Alc alc,
 	const ubyte *name, u16 name_size,
 	const ubyte *data, usize data_size,
-	SourceData *result
+	SourceRef *result
 ) {
-	AlcReq req = {
-		.intent = AlcIntent_New,
-		.size = SourceData_ZZallocsize(data_size, name_size),
-		.align = _Alignof(SourceData)
-	};
-
-	auto ptr = Alc_invoke(alc, &req, nullptr, nullptr);
-	auto res = AlcPtr_getres(ptr);
+	auto const ptr = Alc_invoke(alc,
+		AlcReq_new(SourceData_alcsize(data_size, name_size), _Alignof(SourceData), false)
+	, nullptr, nullptr);
+	auto const res = AlcPtr_getres(ptr);
 	if (res) return res;
 
-	auto this = (SourceData*)ptr;
-	auto data_end = this->data + data_size;
+	auto const this = (SourceData*)ptr;
 	this->alc = alc;
 	this->name_size = name_size;
-	this->data_end = data_end;
-	memcpy(this->data, data, data_size);
-	memcpy(data_end, name, name_size);
+	this->data_size = data_size;
 
-	*result = (Source) { .ref = Arc_init(&this->arc) };
+	memcpy(this->data, data, data_size);
+	memcpy(this->data + data_size, name, name_size);
+
+	*result = (SourceRef){ .value = Arc_init(&this->arc) };
 	return AlcRes_Ok;
 }
