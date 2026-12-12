@@ -28,10 +28,10 @@ AlcRes TypeSet_add(
 		// recursively flatten union types
 		if (id == IType_ID(UnionType)) {
 			auto const data = (UnionType*)TypePtr_ptr(ptr);
-			TypeSetArgs child_args =
+			auto const child_args = (TypeSetArgs)(
 				(args & FIELD_CLEAR(TypeSet_Sc)) |
 				FIELD_SET(TypeSet_Sc, child_sc)
-			;
+			);
 
 			auto const res = TypeSet_add(this, data->elements, data->size, child_args);
 			if (res) return res;

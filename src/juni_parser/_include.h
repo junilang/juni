@@ -6,4 +6,13 @@
 
 	#include "ParserRes.h"
 	#include "Parser.h"
+	#include "ParserBranch.h"
+
+	#include "ParserState.h"
+
+	#include "states/None.c"
+	#include "states/Type.c"
+
+	#include "ParserState.c"
+
 #endif

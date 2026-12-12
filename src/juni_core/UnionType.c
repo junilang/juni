@@ -210,5 +210,5 @@ void UnionType_modinfo(TypePtr vthis, const Arch *arch, TypeInfo *io_info) {
 IType_GENERATE_KNOWN(UnionType, UnionType*)
 
 AlcPtr UnionType_create(Alc alc, const TypeSet *set) {
-	//TODO
+	PANIC("TODO");
 }
