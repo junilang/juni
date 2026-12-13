@@ -1,3 +1,3 @@
 typedef struct {
-	int x;
+	Alc state_alc;
 } ParserBranch;

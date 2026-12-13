@@ -52,7 +52,20 @@ typedef struct {
 	int x;
 } ParserStateIO;
 
+[[nodiscard]]
 ParserRes ParserState_invoke(
 	ParserState this, ParserContext *ctx,
 	ParserBranch *branch, ParserStateIO *io
 );
+
+[[nodiscard]]
+AlcRes ParserState_copy(
+	ParserState this, Alc alc, ParserState *out_copy
+);
+
+[[nodiscard]]
+AlcRes ParserState_destroy(
+	ParserState this, Alc alc
+);
+
+Fmt ParserState_asFmt(ParserState this);

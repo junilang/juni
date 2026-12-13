@@ -1,11 +1,75 @@
-ENUM_GENERATE(ParserRes, u8,
-	Ok,
-	ErrUnknown,
+ENUM_GENERATE_NTD(ParserRes_Internal, u8,
+	Ok, ErrUnknown
+)
+
+typedef u8 ParserRes_Origin;
+ENUM_GENERATE_NTD(ParserRes_Origin, ParserRes_Origin,
+	Unknown,
 	Aux
 )
 
-PANIC_RES_GENERATE(ParserRes, ParserRes_str)
-ASSERT_RES_GENERATE(ParserRes)
+#define ParserRes_Origin_AUX ParserRes_Origin_Aux
+
+typedef u8 ParserRes_Class;
+ENUM_GENERATE_NTD(ParserRes_Class, ParserRes_Class,
+	Internal,
+	AlcRes,
+	Unknown,
+	Aux
+)
+
+#define ParserRes_Class_AUX ParserRes_Class_Aux
+
+typedef u16 ParserRes_Code;
+
+typedef u32 ParserRes; enum {
+	FIELD_DEF(ParserRes_Code, 16),
+	FIELD_DEF(ParserRes_Class, 8),
+	FIELD_DEF(ParserRes_Origin, 8),
+	ParserRes_width
+};
+
+static_assert(ParserRes_width <= 32);
+
+constexpr auto ParserRes_Code_width = FIELD_WIDTH(ParserRes_Code);
+constexpr auto ParserRes_Code_max = FIELD_MAX(ParserRes_Code);
+
+constexpr auto ParserRes_Class_width = FIELD_WIDTH(ParserRes_Class);
+constexpr auto ParserRes_Class_max = FIELD_MAX(ParserRes_Class);
+
+constexpr auto ParserRes_Origin_width = FIELD_WIDTH(ParserRes_Origin);
+constexpr auto ParserRes_Origin_max = FIELD_MAX(ParserRes_Origin);
+
+constexpr ParserRes ParserRes_Ok = 0;
+constexpr ParserRes ParserRes_Err =
+	FIELD(ParserRes_Class, Unknown) | FIELD_SET(ParserRes_Code, 1)
+;
+
+ParserRes_Origin ParserRes_origin(ParserRes res) {
+	return FIELD_GET_CAST(ParserRes_Origin, res);
+}
+
+ParserRes_Class ParserRes_class(ParserRes res) {
+	return FIELD_GET_CAST(ParserRes_Class, res);
+}
+
+ParserRes_Code ParserRes_code(ParserRes res) {
+	return FIELD_GET_CAST(ParserRes_Code, res);
+}
+
+[[noreturn, gnu::noinline]]
+void ParserRes_panic_(ParserRes res, PANIC_ARGS) {
+	// TODO
+	String msg[] = {
+		String_INIT(func_name),
+		String_INIT(header)
+	};
+	panic_msg_(msg, _Countof(msg));
+}
+
+void ParserRes_assert_(ParserRes res, PANIC_ARGS) {
+	if (res) ParserRes_panic_(res, PANIC_ARGS_FWD);
+}
 
 #define ParserRes_PANIC(res) PANIC_RES(ParserRes, res)
 #define ParserRes_ASSERT(res) ASSERT_RES(ParserRes, res)
