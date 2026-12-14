@@ -161,6 +161,7 @@ TrieRes TrieSegment_set_(
 
 			} else {
 				memmove(this->data, this->data + 1, rest_size);
+				this->size = rest_size;
 				TrieSegment *const rest_data = XRESIZE(this, TrieSegment_alcsize(rest_size));
 				rest = Trie_upcast_(rest_data, 0);
 			}

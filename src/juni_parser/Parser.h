@@ -10,3 +10,5 @@ typedef struct {
 } ParserSubrIO;
 
 typedef ParserRes (*ParserSubr)(ParserContext *ctx, ParserSubrIO *io);
+
+ParserRes Parser_entry(ParserContext *ctx, ParserSubrIO *io);

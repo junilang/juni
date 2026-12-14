@@ -95,6 +95,14 @@ Ptr Trie_data(Trie this) {
 	return (Ptr)(this.raw_value & (~Trie_tagmask));
 }
 
+Ptr Trie_value(Trie this) {
+	#if Trie_SAFE
+		ASSERT(Trie_isoccupied(this));
+	#endif
+
+	return *(Ptr*)Trie_data(this);
+}
+
 TrieRes TrieBranch_set_(Trie this, Alc alc, Ptr value, const u8 *segment, TrieSize segment_size);
 TrieRes TrieSegment_set_(Trie this, Alc alc, Ptr value, const u8 *segment, TrieSize segment_size);
 TrieRes Trie_set_(Trie this, Alc alc, Ptr value, const u8 *segment, TrieSize segment_size) {

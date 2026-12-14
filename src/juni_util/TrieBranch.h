@@ -45,6 +45,16 @@ u8 TrieBranch_first_(const u64 *map) {
 	UNREACHABLE(Trie_SAFE);
 }
 
+Trie TrieBranch_next(const TrieBranch *this, u8 chr) {
+	u8 const map_idx = chr / 64;
+	u64 const map_bit = 1ull << (chr % 64);
+	if (!(this->map[map_idx] & map_bit))
+		return Trie_null;
+
+	auto const next_idx = TrieBranch_index_(this->map, map_idx, map_bit);
+	return this->next[next_idx];
+}
+
 TrieRes TrieBranch_set_(
 	Trie vthis, Alc alc, Ptr value,
 	const u8 *segment, TrieSize segment_size

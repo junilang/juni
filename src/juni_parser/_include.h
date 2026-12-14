@@ -15,4 +15,6 @@
 
 	#include "ParserState.c"
 
+	#include "Parser.c"
+
 #endif
