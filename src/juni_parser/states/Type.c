@@ -39,8 +39,7 @@ AlcRes ParserState_Type_create(Alc alc, Type type, ParserState *out_state) {
 
 [[nodiscard]]
 ParserRes ParserState_Type_invoke(
-	ParserState_Type *this, ParserContext *ctx,
-	ParserBranch *branch, ParserStateIO *io
+	ParserState_Type *this, ParserBranch *branch, ParserStateIO *io
 ) {
 	PDBG_ENTER(Type_asFmt(this->type));
 

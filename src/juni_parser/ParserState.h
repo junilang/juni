@@ -57,8 +57,7 @@ typedef struct {
 
 [[nodiscard]]
 ParserRes ParserState_invoke(
-	ParserState this, ParserContext *ctx,
-	ParserBranch *branch, ParserStateIO *io
+	ParserState this, ParserBranch *branch, ParserStateIO *io
 );
 
 [[nodiscard]]
@@ -72,3 +71,7 @@ AlcRes ParserState_destroy(
 );
 
 Fmt ParserState_asFmt(ParserState this);
+
+typedef ParserRes (*ParserState_ValueHandler)(
+	Ptr this, ParserBranch *branch, ParserStateIO *io, ParserValue value
+);

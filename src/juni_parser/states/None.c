@@ -37,8 +37,7 @@ AlcRes ParserState_None_destroy(
 
 [[nodiscard]]
 ParserRes ParserState_None_invoke(
-	Ptr this, ParserContext *ctx,
-	ParserBranch *branch, ParserStateIO *io
+	Ptr this, ParserBranch *branch, ParserStateIO *io
 ) {
 	auto src_pos = io->src_pos;
 
@@ -78,7 +77,7 @@ ParserRes ParserState_None_invoke(
 				};
 
 				ParserRes_FWD(ParserState_Type_invoke(
-					&state, ctx, branch, &state_io
+					&state, branch, &state_io
 				));
 				break;
 			}

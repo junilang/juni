@@ -7,6 +7,7 @@
 	#include "ParserRes.h"
 	#include "ParserToken.h"
 	#include "ParserSymbol.h"
+	#include "ParserValue.h"
 
 	#include "Parser.h"
 
