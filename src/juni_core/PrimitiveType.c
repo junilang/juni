@@ -1,6 +1,7 @@
+
+
 ENUM_GENERATE(PrimitiveType, u8,
-	Const,
-	Int
+	Const, Int
 )
 
 const TypeInfo PrimitiveType_infodata[ENUM_SIZE(PrimitiveType)] = {

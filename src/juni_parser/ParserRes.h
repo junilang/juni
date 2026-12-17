@@ -73,3 +73,30 @@ void ParserRes_assert_(ParserRes res, PANIC_ARGS) {
 
 #define ParserRes_PANIC(res) PANIC_RES(ParserRes, res)
 #define ParserRes_ASSERT(res) ASSERT_RES(ParserRes, res)
+
+#define ParserRes_FWD(res) ({ \
+	ParserRes const res__ = (res); \
+	if (res__) return res__; \
+})
+
+#define ParserRes_FWD_AlcRes(origin, res) ({ \
+	ParserResOrigin const res_origin__ = (origin); \
+	AlcRes const res__ = (res); \
+	if (res__) return  \
+		FIELD_SET(ParserResCode, res__) | \
+		FIELD_SET(ParserResOrigin, res_origin__) | \
+		FIELD(ParserResClass, AlcRes) \
+	; \
+})
+
+#define ParserRes_FWD_AlcPtr(origin, ptr) ({ \
+	ParserResOrigin const res_origin__ = (origin); \
+	AlcPtr const res_ptr__ = (ptr); \
+	auto const res__ = AlcPtr_getres(res_ptr__); \
+	if (res__) return  \
+		FIELD_SET(ParserResCode, res__) | \
+		FIELD_SET(ParserResOrigin, res_origin__) | \
+		FIELD(ParserResClass, AlcRes) \
+	; \
+	(Ptr)res_ptr__; \
+})

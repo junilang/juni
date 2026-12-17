@@ -5,15 +5,28 @@
 	#include "Source.h"
 
 	#include "ParserRes.h"
+	#include "ParserToken.h"
+	#include "ParserSymbol.h"
+
 	#include "Parser.h"
+
+	#include "symbols/Null.c"
+	#include "symbols/Token.c"
+	#include "symbols/Subr.c"
+	#include "symbols/Type.c"
+
+	#include "util/getsymbol.c"
+
 	#include "ParserBranch.h"
 
 	#include "ParserState.h"
 
-	#include "states/None.c"
 	#include "states/Type.c"
+	#include "states/None.c"
 
 	#include "ParserState.c"
+
+	#include "ParserSymbol.c"
 
 	#include "Parser.c"
 

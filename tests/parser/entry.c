@@ -33,27 +33,38 @@ TEST(ZZ) {
 
 	auto const source_data = SourceRef_data(source);
 
-	auto const source_begin = Source_at(source_data, 0);
-	auto const source_end = Source_end(source_data);
-
-	usize const source_size = (usize)(source_end - source_begin);
-
 	ParserContext pctx = {
 		.log = ctx->log,
 		.alc = alc
 	};
 
+	ParserSymbol sym_const; AlcRes_ASSERT(
+		ParserSymbol_Type_create(alc,
+			PrimitiveType_asType(PrimitiveType_Const),
+			&sym_const
+		)
+	);
+
+	ParserSymbol sym_int; AlcRes_ASSERT(
+		ParserSymbol_Type_create(alc,
+			PrimitiveType_asType(PrimitiveType_Int),
+			&sym_int
+		)
+	);
+
+
 	auto symdb = Trie_null;
-	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, (Ptr)1, STR("int")));
-	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, (Ptr)2, STR("int64")));
-	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, (Ptr)3, STR("float")));
-	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, (Ptr)4, STR("float64")));
+	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_const.value, STR("const")));
+	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_int.value, STR("int")));
+
+	PRINTA(ctx->log, "const: ", ParserSymbol_asFmt(sym_const), "\n");
+	PRINTA(ctx->log, "int: ", ParserSymbol_asFmt(sym_int), "\n");
 
 	SinkRes_ASSERT(Trie_fmt(symdb, 0, ctx->log));
 
 	ParserSubrIO pio = {
+		.src_pos = SourcePos_zero,
 		.src = source_data,
-		.pos = SourcePos_zero,
 		.symdb = symdb
 	};
 

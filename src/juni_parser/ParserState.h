@@ -49,7 +49,10 @@ typedef struct {
 #endif
 
 typedef struct {
-	int x;
+	SourcePos src_pos;
+	const SourceData *src;
+
+	Trie symdb;
 } ParserStateIO;
 
 [[nodiscard]]
