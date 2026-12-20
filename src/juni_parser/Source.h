@@ -15,8 +15,14 @@ typedef struct {
 	Arc value;
 } SourceRef;
 
+constexpr SourceRef SourceRef_null = { .value = ConstArc };
+
 const SourceData *SourceRef_data(SourceRef ref) {
 	return (const SourceData*)Arc_state(ref.value);
+}
+
+bool SourceRef_isnull(SourceRef this) {
+	return SourceRef_data(this) == nullptr;
 }
 
 AlcRes SourceRef_release(SourceRef ref) {
