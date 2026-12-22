@@ -22,8 +22,10 @@
 		#define PDBG_INDENT ((String){ .data= chars_spc, .size = t_PDBG_depth * (PDBG_INDENT_WIDTH) })
 	#endif
 
-	_Thread_local Sink t_PDBG_sink = PDBG_SINK;
+	_Thread_local Sink t_PDBG_sink;
 	_Thread_local uint t_PDBG_depth = 0;
+
+	#define PDBG_INIT t_PDBG_sink = (PDBG_SINK)
 
 	#define PDBG_(...) __VA_OPT__(PRINTA(t_PDBG_sink, __VA_ARGS__))
 	#define PDBG(...) __VA_OPT__(PDBG_(PDBG_INDENT, __VA_ARGS__, "\n"))
@@ -36,6 +38,8 @@
 
 
 #else
+	#define PDBG_INIT
+
 	#define PDBG_(...)
 	#define PDBG(...)
 	#define PDBG_BEGIN(...)

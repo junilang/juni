@@ -26,6 +26,7 @@
 	#endif
 
 	int main(int argc, Str *argv, Str *envp) {
+		PDBG_INIT;
 		return SilverTest_entry(argc, argv, &juni_testsuite);
 	}
 

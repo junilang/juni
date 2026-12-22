@@ -105,14 +105,6 @@ usize ParserValue_sourceoffset_(ParserValueInfo this) {
 }
 
 Alc ParserValue_alc(ParserValue this) {
-	auto const info = ParserValue_info(this);
-	if (!(info & FLAG(ParserValueMembers_Rc)))
-		return ConstRc;
-
-	auto const data = ParserValue_data(this);
-	auto const offset = ParserValue_rcoffset_(info);
-
-	return *(Rc*)((usize)data + offset);
 }
 
 Rc ParserValue_rc(ParserValue this) {

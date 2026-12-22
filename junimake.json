@@ -23,7 +23,8 @@
 	},
 
 	"flags": [
-		"-std=gnu23",
+		"-std=gnu2y",
+		"-pedantic",
 		"-fwhole-program",
 		"-Wall",
 		"-Wextra",
@@ -31,10 +32,11 @@
 		"-Wconversion",
 		"-Wimplicit-fallthrough",
 		"-Wno-unused-function",
-		"-Wno-unused-parameter"
+		"-Wno-unused-parameter",
+		"-Wno-gnu-statement-expression"
 	],
 
-	"profile_nt": {
+	"profile_nt_lsp": {
 		"flags": [
 			"--target=x86_64-w64-mingw32"
 		]
