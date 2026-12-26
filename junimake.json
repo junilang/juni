@@ -33,7 +33,8 @@
 		"-Wimplicit-fallthrough",
 		"-Wno-unused-function",
 		"-Wno-unused-parameter",
-		"-Wno-gnu-statement-expression"
+		"-Wno-gnu-statement-expression",
+		"-Wno-extra-semi"
 	],
 
 	"profile_nt_lsp": {

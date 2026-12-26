@@ -3,7 +3,7 @@
 #endif
 
 #define ParserValue_XS \
-	None, Any,
+	None, Type, Any,
 
 ENUM_GENERATE(ParserValueClass, u8, ParserValue_XS);
 
@@ -91,33 +91,76 @@ usize ParserValue_extentoffset_(ParserValueInfo this) {
 	;
 }
 
-typedef struct {
-	SourcePos pos;
-	usize length;
-} ParserValueExtent;
-
 usize ParserValue_sourceoffset_(ParserValueInfo this) {
 	return ParserValue_baseoffset +
 		((this & FLAG(ParserValueMembers_Alc)) ? sizeof(Alc) : 0) +
 		((this & FLAG(ParserValueMembers_Rc)) ? sizeof(Rc) : 0) +
-		((this & FLAG(ParserValueMembers_Extent)) ? sizeof(ParserValueExtent) : 0)
+		((this & FLAG(ParserValueMembers_Extent)) ? sizeof(SourceExtent) : 0)
 	;
 }
 
-Alc ParserValue_alc(ParserValue this) {
+usize ParserValue_valueoffset_(ParserValueInfo this) {
+	return ParserValue_baseoffset +
+		((this & FLAG(ParserValueMembers_Alc)) ? sizeof(Alc) : 0) +
+		((this & FLAG(ParserValueMembers_Rc)) ? sizeof(Rc) : 0) +
+		((this & FLAG(ParserValueMembers_Extent)) ? sizeof(SourceExtent) : 0) +
+		((this & FLAG(ParserValueMembers_Source)) ? sizeof(SourceRef) : 0)
+	;
 }
 
-Rc ParserValue_rc(ParserValue this) {
+bool ParserValue_alc(ParserValue this, Alc *out_alc) {
+	auto const info = ParserValue_info(this);
+	if (!(info & FLAG(ParserValueMembers_Alc)))
+		return false;
+
+	auto const data = ParserValue_data(this);
+	auto const offset = ParserValue_alcoffset_(info);
+
+	*out_alc = *(Alc*)((usize)data + offset);
+	return true;
+}
+
+bool ParserValue_rc(ParserValue this, Rc *out_rc) {
 	auto const info = ParserValue_info(this);
 	if (!(info & FLAG(ParserValueMembers_Rc)))
-		return ConstRc;
+		return false;
 
 	auto const data = ParserValue_data(this);
 	auto const offset = ParserValue_rcoffset_(info);
 
-	return *(Rc*)((usize)data + offset);
+	*out_rc = Rc_weak(*(Rc*)((usize)data + offset));
+	return true;
+}
+
+const SourceExtent *ParserValue_extent(ParserValue this) {
+	auto const info = ParserValue_info(this);
+	if (!(info & FLAG(ParserValueMembers_Extent)))
+		return nullptr;
+
+	auto const data = ParserValue_data(this);
+	auto const offset = ParserValue_rcoffset_(info);
+
+	return (const SourceExtent*)((usize)data + offset);
+}
+
+bool ParserValue_source(ParserValue this, SourceRef *out_src) {
+	auto const info = ParserValue_info(this);
+	if (!(info & FLAG(ParserValueMembers_Source)))
+		return false;
+
+	auto const data = ParserValue_data(this);
+	auto const offset = ParserValue_rcoffset_(info);
+
+	*out_src = SourceRef_weak(*(SourceRef*)((usize)data + offset));
+	return true;
 }
 
 ConstPtr ParserValue_value(ParserValue this) {
+	auto const info = ParserValue_info(this);
+	auto const data = ParserValue_data(this);
+	auto const offset = ParserValue_valueoffset_(info);
 
+	return (ConstPtr)((usize)data + offset);
 }
+
+#include "ParserValue_layout.h"

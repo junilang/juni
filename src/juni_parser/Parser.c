@@ -10,9 +10,8 @@ ParserRes Parser_entry(ParserContext *ctx, ParserSubrIO *io) {
 
 	ParserBranch branch = {};
 
-	//auto const res = ParserState_invoke(state, ctx, &branch, &state_io);
-	//if (res) return res;
+	auto const res = ParserState_invoke(state, &branch, &state_io);
 
 	PDBG_EXIT();
-	return ParserRes_Ok;
+	return res;
 }

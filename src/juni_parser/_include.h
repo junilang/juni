@@ -17,10 +17,10 @@
 	#include "symbols/Type.c"
 
 	#include "util/getsymbol.c"
-
 	#include "ParserBranch.h"
 
 	#include "ParserState.h"
+	#include "util/dispatch.c"
 
 	#include "states/Type.c"
 	#include "states/None.c"
