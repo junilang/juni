@@ -39,9 +39,35 @@ AlcRes ParserState_None_destroy(
 ParserRes ParserState_None_valuehandler(
 	Ptr vthis, ParserBranch *branch, ParserStateIO *io, ParserValue value
 ) {
-	auto const class = ParserValue_class(value);
+	auto const vclass = ParserValue_class(value);
 
-	PDBG_ENTER(ParserValueClass_str[class]);
+	PDBG_ENTER(ParserValueClass_str[vclass]);
+
+	switch (vclass) {
+		default:
+			return ParserRes_Reject;
+
+		case ParserValueClass_Type: {
+			auto const type = *(const Type*)ParserValue_value(value);
+
+			PDBG_BEGIN();
+
+			PDBG_(Type_asFmt(type));
+			auto const extent = ParserValue_extent(value);
+			if (extent) {
+				PDBG_(" ",SourceExtent_asFmt(extent));
+			}
+
+			PDBG_END();
+
+			goto accept;
+		}
+	}
+
+	accept:;
+	PDBG_EXIT();
+	return ParserRes_Accept;
+
 
 	PDBG_EXIT()
 	return ParserRes_Ok;
@@ -54,7 +80,20 @@ ParserRes ParserState_None_invoke(
 	PDBG_ENTER();
 
 	auto const res = ParserState_branch(this, ctx, io, &ParserState_None_valuehandler);
+	switch (ParserRes_strip(res)) {
+		default:
+		case ParserRes_Reject:
+			goto fwd_res;
 
+		case ParserRes_Accept:
+		case ParserRes_Ok:
+	}
+
+	PDBG_EXIT();
+	return ParserRes_Ok;
+
+
+	fwd_res:;
 	PDBG_EXIT();
 	return res;
 }

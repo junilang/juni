@@ -1,6 +1,7 @@
-ENUM_GENERATE_NTD(ParserRes_Internal, u8,
-	Ok, ErrUnknown
-)
+#define ParserRes_Internal_XS \
+	Ok, Accept, Reject
+
+ENUM_GENERATE_NTD(ParserRes_Internal, u8,ParserRes_Internal_XS)
 
 typedef u8 ParserRes_Origin;
 ENUM_GENERATE_NTD(ParserRes_Origin, ParserRes_Origin,
@@ -40,7 +41,16 @@ constexpr auto ParserRes_Class_max = FIELD_MAX(ParserRes_Class);
 constexpr auto ParserRes_Origin_width = FIELD_WIDTH(ParserRes_Origin);
 constexpr auto ParserRes_Origin_max = FIELD_MAX(ParserRes_Origin);
 
-constexpr ParserRes ParserRes_Ok = 0;
+#define X(N) \
+	constexpr ParserRes ParserRes_##N = \
+		FIELD(ParserRes_Class, Internal) | \
+		FIELD_SET(ParserRes_Code, ParserRes_Internal_##N) \
+	;
+
+	XIFY(ParserRes_Internal_XS)
+
+#undef X
+
 constexpr ParserRes ParserRes_Err =
 	FIELD(ParserRes_Class, Unknown) | FIELD_SET(ParserRes_Code, 1)
 ;
@@ -55,6 +65,10 @@ ParserRes_Class ParserRes_class(ParserRes res) {
 
 ParserRes_Code ParserRes_code(ParserRes res) {
 	return FIELD_GET_CAST(ParserRes_Code, res);
+}
+
+ParserRes ParserRes_strip(ParserRes res) {
+	return res & FIELD_MASK(ParserRes_Origin);
 }
 
 [[noreturn, gnu::noinline]]

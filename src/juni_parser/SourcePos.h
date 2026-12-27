@@ -4,10 +4,27 @@ typedef struct {
 	u32 col;
 } SourcePos;
 
+SinkRes SourcePos_fmt(const SourcePos *this, FmtSpec spec, Sink sink) {
+	SinkRes_FWD(PRINT(sink, this->row,":",this->col));
+	if (spec) {
+		SinkRes_FWD(PRINT(sink, "@",this->offset));
+	}
+	return SinkRes_Ok;
+}
+
+IFmt_GENERATE(SourcePos, const SourcePos*);
+
 typedef struct {
 	SourcePos pos;
 	usize length;
 } SourceExtent;
+
+SinkRes SourceExtent_fmt(const SourceExtent *this, FmtSpec spec, Sink sink) {
+	SinkRes_FWD(SourcePos_fmt(&this->pos, spec, sink));
+	return PRINT(sink, "+",this->length);
+}
+
+IFmt_GENERATE(SourceExtent, const SourceExtent*);
 
 constexpr SourcePos SourcePos_zero = { .offset = 0, .row = 1, .col = 1 };
 

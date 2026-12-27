@@ -26,7 +26,14 @@ ParserRes ParserState_branch_(
 	auto const res = ParserState_branch_(
 		state_data, ctx, io, istate
 	);
-	if (res) return res;
+	switch (ParserRes_strip(res)) {
+		default:
+		case ParserRes_Accept:
+			return res;
+
+		case ParserRes_Reject:
+		case ParserRes_Ok:
+	}
 
 	ParserValue_STRUCT(union {
 		Type type;
@@ -42,7 +49,7 @@ ParserRes ParserState_branch_(
 	auto const sym_class = ParserSymbol_class(sym);
 	switch (sym_class) {
 		default:
-			return ParserRes_Ok;
+			return ParserRes_Reject;
 
 		case ParserSymbolClass_Type: {
 			const ParserSymbol_Type *data = ParserSymbol_data(sym);
