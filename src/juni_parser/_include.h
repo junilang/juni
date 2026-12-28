@@ -20,6 +20,9 @@
 	#include "ParserBranch.h"
 
 	#include "ParserState.h"
+	#include "ParserInline.h"
+	#include "inlines/whitespace.c"
+	#include "symbols/Inline.c"
 	#include "util/dispatch.c"
 
 	#include "states/Type.c"

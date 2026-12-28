@@ -3,7 +3,7 @@
 #endif
 
 #define ParserSymbol_XS \
-	Null, Token, Subr, Type
+	Null, Token, Subr, Inline, Type
 
 ENUM_GENERATE(ParserSymbolClass, u8, ParserSymbol_XS)
 

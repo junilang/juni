@@ -17,7 +17,13 @@
 		return AlcRes_Ok;
 	}
 
+	ParserSubr ParserSymbol_Subr_value(ConstPtr vthis) {
+		return (ParserSubr)vthis;
+	}
+
 #else
+	#error "TODO"
+
 	typedef struct {
 		ParserSymbol_HEADER
 		ParserSubr subr;

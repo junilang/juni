@@ -3,7 +3,6 @@ ParserRes ParserState_invoke(
 	ParserState this, ParserBranch *branch, ParserStateIO *io
 ) {
 	auto const class = ParserState_class(this);
-	auto const data = ParserState_data(this);
 
 	switch (class) {
 		default:
@@ -11,7 +10,7 @@ ParserRes ParserState_invoke(
 
 		#define X(N) \
 			case ParserStateClass_##N: \
-				return ParserState_##N##_invoke(data, branch, io);
+				return ParserState_##N##_invoke(this, branch, io);
 
 			XIFY(ParserState_XS)
 		#undef X

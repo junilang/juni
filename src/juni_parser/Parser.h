@@ -3,14 +3,20 @@ typedef struct {
 	Alc alc;
 } ParserContext;
 
+#define Parser_IO_COMMON \
+	SourcePos src_pos; \
+	const SourceData *src; \
+	Trie symdb;
+
 typedef struct {
-	SourcePos src_pos;
-	const SourceData *src;
+	Parser_IO_COMMON
+} ParserCommonIO;
+
+typedef struct {
+	Parser_IO_COMMON
 
 	ParserSymbol invoke_sym;
 	usize invoke_offset;
-
-	Trie symdb;
 } ParserSubrIO;
 
 typedef ParserRes (*ParserSubr)(ParserContext *ctx, ParserSubrIO *io);

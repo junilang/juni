@@ -49,11 +49,12 @@ typedef struct {
 #endif
 
 typedef struct {
-	SourcePos src_pos;
-	const SourceData *src;
-
-	Trie symdb;
+	Parser_IO_COMMON
 } ParserStateIO;
+
+typedef ParserRes (*ParserState_ValueHandler)(
+	ParserState vthis, ParserBranch *branch, ParserStateIO *io, ParserValue value
+);
 
 [[nodiscard]]
 ParserRes ParserState_invoke(
@@ -71,7 +72,3 @@ AlcRes ParserState_destroy(
 );
 
 Fmt ParserState_asFmt(ParserState this);
-
-typedef ParserRes (*ParserState_ValueHandler)(
-	Ptr this, ParserBranch *branch, ParserStateIO *io, ParserValue value
-);

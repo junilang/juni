@@ -36,64 +36,50 @@ AlcRes ParserState_None_destroy(
 }
 
 [[nodiscard]]
+ParserRes ParserState_None_invoke(
+	ParserState vthis, ParserBranch *ctx, ParserStateIO *io
+);
+
+[[nodiscard]]
 ParserRes ParserState_None_valuehandler(
-	Ptr vthis, ParserBranch *branch, ParserStateIO *io, ParserValue value
+	ParserState vthis, ParserBranch *ctx, ParserStateIO *io, ParserValue value
 ) {
 	auto const vclass = ParserValue_class(value);
 
 	PDBG_ENTER(ParserValueClass_str[vclass]);
 
 	switch (vclass) {
-		default:
-			return ParserRes_Reject;
-
 		case ParserValueClass_Type: {
 			auto const type = *(const Type*)ParserValue_value(value);
 
 			PDBG_BEGIN();
-
 			PDBG_(Type_asFmt(type));
 			auto const extent = ParserValue_extent(value);
 			if (extent) {
 				PDBG_(" ",SourceExtent_asFmt(extent));
 			}
-
 			PDBG_END();
 
-			goto accept;
+			PDBG_RETURN(
+				ParserState_None_invoke(ParserState_None, ctx, io)
+			);
+
+			//PDBG_RETURN(ParserRes_Continue);
 		}
+
+		default:
 	}
 
-	accept:;
-	PDBG_EXIT();
-	return ParserRes_Accept;
-
-
-	PDBG_EXIT()
-	return ParserRes_Ok;
+	PDBG_RETURN(ParserRes_Reject);
 }
 
 [[nodiscard]]
 ParserRes ParserState_None_invoke(
-	Ptr this, ParserBranch *ctx, ParserStateIO *io
+	ParserState vthis, ParserBranch *ctx, ParserStateIO *io
 ) {
-	PDBG_ENTER();
+	PDBG_ENTER(S(true), SourcePos_asFmt(&io->src_pos));
 
-	auto const res = ParserState_branch(this, ctx, io, &ParserState_None_valuehandler);
-	switch (ParserRes_strip(res)) {
-		default:
-		case ParserRes_Reject:
-			goto fwd_res;
+	auto const res = ParserState_branch(vthis, ctx, io, &ParserState_None_valuehandler);
 
-		case ParserRes_Accept:
-		case ParserRes_Ok:
-	}
-
-	PDBG_EXIT();
-	return ParserRes_Ok;
-
-
-	fwd_res:;
-	PDBG_EXIT();
-	return res;
+	PDBG_RETURN(res);
 }

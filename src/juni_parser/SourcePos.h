@@ -29,7 +29,7 @@ IFmt_GENERATE(SourceExtent, const SourceExtent*);
 constexpr SourcePos SourcePos_zero = { .offset = 0, .row = 1, .col = 1 };
 
 SourcePos SourcePos_advance(SourcePos pos, const u8 *it, const u8 *end) {
-	pos.offset = (usize)(end - it);
+	pos.offset += (usize)(end - it);
 
 	for (; it < end; it++) {
 		const u8 c = *it;

@@ -35,7 +35,11 @@
 	#define PDBG_POP(...) { t_PDBG_depth--; __VA_OPT__(PDBG(__VA_ARGS__)); }
 	#define PDBG_ENTER(...) PDBG_PUSH("-> ", __func__ __VA_OPT__(, ": ", __VA_ARGS__))
 	#define PDBG_EXIT(...) PDBG_POP("<- ", __func__ __VA_OPT__(, ": ", __VA_ARGS__))
-	#define PDBG_RETURN(value, ...) PDBG_EXIT(__VA_ARGS__); return (value)
+	#define PDBG_RETURN(value, ...) { \
+		auto const retval__ = (value); \
+		PDBG_EXIT(__VA_ARGS__); \
+		return retval__; \
+	}
 
 
 #else

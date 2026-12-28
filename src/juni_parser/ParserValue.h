@@ -3,7 +3,7 @@
 #endif
 
 #define ParserValue_XS \
-	None, Type, Any,
+	None, Token, Subr, Inline, Type, Any,
 
 ENUM_GENERATE(ParserValueClass, u8, ParserValue_XS);
 

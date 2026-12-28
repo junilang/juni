@@ -51,6 +51,8 @@ constexpr auto ParserRes_Origin_max = FIELD_MAX(ParserRes_Origin);
 
 #undef X
 
+constexpr auto ParserRes_Continue = ParserRes_Ok;
+
 constexpr ParserRes ParserRes_Err =
 	FIELD(ParserRes_Class, Unknown) | FIELD_SET(ParserRes_Code, 1)
 ;

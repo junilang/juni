@@ -52,13 +52,22 @@ TEST(ZZ) {
 		)
 	);
 
+	ParserSymbol sym_whitespace; AlcRes_ASSERT(
+		ParserSymbol_Inline_create(alc,
+			&ParserInline_whitespace,
+			&sym_whitespace
+		)
+	);
+
 
 	auto symdb = Trie_null;
 	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_const.value, STR("const")));
 	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_int.value, STR("int")));
+	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_whitespace.value, STR(" ")));
 
 	PRINTA(ctx->log, "const: ", ParserSymbol_asFmt(sym_const), "\n");
 	PRINTA(ctx->log, "int: ", ParserSymbol_asFmt(sym_int), "\n");
+	PRINTA(ctx->log, "whitespace: ", ParserSymbol_asFmt(sym_whitespace), "\n");
 
 	SinkRes_ASSERT(Trie_fmt(symdb, 0, ctx->log));
 
