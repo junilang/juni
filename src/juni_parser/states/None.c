@@ -18,22 +18,7 @@ SinkRes ParserState_None_fmt(Ptr this, FmtSpec spec, Sink sink) {
 	return PRINT(sink, "ParserState_None");
 }
 
-IFmt_GENERATE(ParserState_None, Ptr)
-
-[[nodiscard]]
-AlcRes ParserState_None_copy(
-	Ptr this, Alc alc, ParserState *out_copy
-) {
-	*out_copy = ParserState_None;
-	return AlcRes_Ok;
-}
-
-[[nodiscard]]
-AlcRes ParserState_None_destroy(
-	Ptr this, Alc alc
-) {
-	return AlcRes_Ok;
-}
+IFmt_GENERATE(ParserState_None, Ptr);
 
 [[nodiscard]]
 ParserRes ParserState_None_invoke(
@@ -45,26 +30,35 @@ ParserRes ParserState_None_valuehandler(
 	ParserState vthis, ParserBranch *ctx, ParserStateIO *io, ParserValue value
 ) {
 	auto const vclass = ParserValue_class(value);
+	auto const extent = ParserValue_extent(value);
 
-	PDBG_ENTER(ParserValueClass_str[vclass]);
+	PDBG_ENTER();
+
+	PDBG_BEGIN(ParserValueClass_str[vclass]);
+	if (extent)
+		PDBG_(" ",SourceExtent_asFmt(extent));
+
+	PDBG_END();
+
 
 	switch (vclass) {
 		case ParserValueClass_Type: {
 			auto const type = *(const Type*)ParserValue_value(value);
+			Rc rc;
+			if (!ParserValue_rc(value, &rc))
+				rc = ConstRc;
 
-			PDBG_BEGIN();
-			PDBG_(Type_asFmt(type));
-			auto const extent = ParserValue_extent(value);
-			if (extent) {
-				PDBG_(" ",SourceExtent_asFmt(extent));
-			}
-			PDBG_END();
+			ParserState_Type state = {
+				.type = type,
+				.type_rc = rc
+			};
 
 			PDBG_RETURN(
-				ParserState_None_invoke(ParserState_None, ctx, io)
+				ParserState_Type_invoke(
+					ParserState_init(&state, ParserStateClass_Type),
+					ctx, io
+				)
 			);
-
-			//PDBG_RETURN(ParserRes_Continue);
 		}
 
 		default:
@@ -77,9 +71,5 @@ ParserRes ParserState_None_valuehandler(
 ParserRes ParserState_None_invoke(
 	ParserState vthis, ParserBranch *ctx, ParserStateIO *io
 ) {
-	PDBG_ENTER(S(true), SourcePos_asFmt(&io->src_pos));
-
-	auto const res = ParserState_branch(vthis, ctx, io, &ParserState_None_valuehandler);
-
-	PDBG_RETURN(res);
+	return ParserState_branch(vthis, ctx, io, &ParserState_None_valuehandler);
 }

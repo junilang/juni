@@ -46,6 +46,7 @@ typedef u32 TypeSetArgs; enum {
 	)
 };
 
+[[nodiscard]]
 AlcRes TypeSet_init(TypeSet *this, Alc alc, TypeSetSize reserve) {
 	this->alc = alc;
 	this->size = 0;
@@ -72,6 +73,7 @@ AlcRes TypeSet_init(TypeSet *this, Alc alc, TypeSetSize reserve) {
 	return AlcRes_Ok;
 }
 
+[[nodiscard]]
 AlcRes TypeSet_resize_(TypeSet *this, TypeSetSize new_capacity) {
 	auto const elements = this->elements;
 	AlcReq req =

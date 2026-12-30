@@ -207,8 +207,32 @@ void UnionType_modinfo(TypePtr vthis, const Arch *arch, TypeInfo *io_info) {
 	}
 }
 
-IType_GENERATE_KNOWN(UnionType, UnionType*)
+IType_GENERATE_KNOWN(UnionType, UnionType*);
 
 AlcPtr UnionType_create(Alc alc, const TypeSet *set) {
-	PANIC("TODO");
+	auto const size = set->size;
+
+	UnionType *this = AlcPtr_FWD(
+		Alc_invoke(alc,
+			AlcReq_new(UnionType_alcsize(size), _Alignof(UnionType), false),
+			nullptr, nullptr
+		)
+	);
+
+	this->size = size;
+
+	auto it = set->elements;
+	auto const end = it + size;
+	auto dst = this->elements;
+	for (; it < end; it++) {
+		auto const src = it->src;
+		auto const type = it->type;
+
+		AlcRes_FWDPTR(Type_copy(type, alc, dst));
+		dst++;
+
+		if (src) *src = NullType;
+	}
+
+	return (AlcPtr)this;
 }

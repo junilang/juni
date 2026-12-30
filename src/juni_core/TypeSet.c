@@ -2,6 +2,8 @@
 AlcRes TypeSet_add(
 	TypeSet *this, Type *types, TypeSetSize types_size, TypeSetArgs args
 ) {
+	PDBG_ENTER(types," ",types_size);
+
 	TypeSc const parent_sc = FIELD_GET(TypeSet_Sc, args);
 	auto const types_end = types + types_size;
 
@@ -9,14 +11,18 @@ AlcRes TypeSet_add(
 	auto const target_size = this->size + (TypeSetSize)(types_end - types);
 	if (this->capacity < target_size) {
 		auto const res = TypeSet_resize_(this, target_size);
-		if (res) return res;
+		if (res) PDBG_RETURN(res);
 	}
 
 	auto const elements = this->elements;
 
-	for (; types < types_end; types++) {
+	for (; types < types_end;) {
 		auto type = *types;
+		types++;
+
 		auto const id = Type_id(type);
+
+		PDBG(Type_asFmt(type));
 
 		if (id == IType_ID(NullType))
 			continue;
@@ -34,7 +40,7 @@ AlcRes TypeSet_add(
 			);
 
 			auto const res = TypeSet_add(this, data->elements, data->size, child_args);
-			if (res) return res;
+			if (res) PDBG_RETURN(res);
 
 			// go back to resize set if necessary
 			goto restart_loop;
@@ -73,6 +79,7 @@ AlcRes TypeSet_add(
 			case TypeSc_Enum:
 			case TypeSc_Copy:
 		}
+
 		it->type = type;
 
 		if (child_sc == TypeSc_Move)
@@ -100,5 +107,5 @@ AlcRes TypeSet_add(
 		continue;
 	}
 
-	return AlcRes_Ok;
+	PDBG_RETURN(AlcRes_Ok);
 }

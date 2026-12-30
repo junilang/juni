@@ -96,23 +96,23 @@ void ParserRes_assert_(ParserRes res, PANIC_ARGS) {
 })
 
 #define ParserRes_FWD_AlcRes(origin, res) ({ \
-	ParserResOrigin const res_origin__ = (origin); \
+	ParserRes_Origin const res_origin__ = (origin); \
 	AlcRes const res__ = (res); \
-	if (res__) return  \
-		FIELD_SET(ParserResCode, res__) | \
-		FIELD_SET(ParserResOrigin, res_origin__) | \
-		FIELD(ParserResClass, AlcRes) \
-	; \
+	if (res__) return ( \
+		FIELD_SET(ParserRes_Code, res__) | \
+		FIELD_SET(ParserRes_Origin, res_origin__) | \
+		FIELD(ParserRes_Class, AlcRes) \
+	); \
 })
 
 #define ParserRes_FWD_AlcPtr(origin, ptr) ({ \
-	ParserResOrigin const res_origin__ = (origin); \
+	ParserRes_Origin const res_origin__ = (origin); \
 	AlcPtr const res_ptr__ = (ptr); \
 	auto const res__ = AlcPtr_getres(res_ptr__); \
 	if (res__) return  \
-		FIELD_SET(ParserResCode, res__) | \
-		FIELD_SET(ParserResOrigin, res_origin__) | \
-		FIELD(ParserResClass, AlcRes) \
+		FIELD_SET(ParserRes_Code, res__) | \
+		FIELD_SET(ParserRes_Origin, res_origin__) | \
+		FIELD(ParserRes_Class, AlcRes) \
 	; \
 	(Ptr)res_ptr__; \
 })

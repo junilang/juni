@@ -125,6 +125,8 @@ ParserRes ParserState_branch_(
 ParserRes ParserState_branch(
 	ParserState state, ParserBranch *ctx, ParserStateIO *io, ParserState_ValueHandler handler
 ) {
+	PDBG_ENTER(ParserState_asFmt(state));
+
 	ParserState_branch_State_ istate = {
 		.handler = handler,
 		.symdb = io->symdb,
@@ -137,10 +139,10 @@ ParserRes ParserState_branch(
 	switch (ParserRes_strip(res)) {
 		case ParserRes_Reject:
 		case ParserRes_Accept:
-			return ParserRes_Ok;
+			PDBG_RETURN(ParserRes_Ok);
 
 		default:
 	}
 
-	return res;
+	PDBG_RETURN(res);
 }

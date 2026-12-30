@@ -1,7 +1,6 @@
-
-
 ENUM_GENERATE(PrimitiveType, u8,
-	Const, Int
+	Const, Int,
+	TestQual1, TestQual2, TestQual3
 )
 
 const TypeInfo PrimitiveType_infodata[ENUM_SIZE(PrimitiveType)] = {
@@ -9,7 +8,10 @@ const TypeInfo PrimitiveType_infodata[ENUM_SIZE(PrimitiveType)] = {
 };
 
 const TypeAttrib PrimitiveType_attribdata[ENUM_SIZE(PrimitiveType)] = {
-	[PrimitiveType_Const] = FLAGS(TypeAttrib, Qualifier)
+	[PrimitiveType_Const] = FLAGS(TypeAttrib, Qualifier),
+	[PrimitiveType_TestQual1] = FLAGS(TypeAttrib, Qualifier),
+	[PrimitiveType_TestQual2] = FLAGS(TypeAttrib, Qualifier),
+	[PrimitiveType_TestQual3] = FLAGS(TypeAttrib, Qualifier)
 };
 
 SinkRes PrimitiveType_fmt(PrimitiveType this, FmtSpec spec, Sink sink) {

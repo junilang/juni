@@ -1,3 +1,6 @@
+
+
+
 TEST(ZZ) {
 	usize buf_size = 1024 * 1024 * 16; // 16MB
 	ubyte *const buf = AlcPtr_UNWRAP(
@@ -45,6 +48,30 @@ TEST(ZZ) {
 		)
 	);
 
+	ParserSymbol sym_qual1; AlcRes_ASSERT(
+		ParserSymbol_Type_create(alc,
+			PrimitiveType_asType(PrimitiveType_TestQual1),
+			&sym_qual1
+		)
+	);
+
+	ParserSymbol sym_qual2; AlcRes_ASSERT(
+		ParserSymbol_Type_create(alc,
+			PrimitiveType_asType(PrimitiveType_TestQual2),
+			&sym_qual2
+		)
+	);
+
+	ParserSymbol sym_qual3; AlcRes_ASSERT(
+		ParserSymbol_Type_create(alc,
+			PrimitiveType_asType(PrimitiveType_TestQual3),
+			&sym_qual3
+		)
+	);
+
+
+
+
 	ParserSymbol sym_int; AlcRes_ASSERT(
 		ParserSymbol_Type_create(alc,
 			PrimitiveType_asType(PrimitiveType_Int),
@@ -62,6 +89,9 @@ TEST(ZZ) {
 
 	auto symdb = Trie_null;
 	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_const.value, STR("const")));
+	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_qual1.value, STR("qual1")));
+	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_qual2.value, STR("qual2")));
+	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_qual3.value, STR("qual3")));
 	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_int.value, STR("int")));
 	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_whitespace.value, STR(" ")));
 
