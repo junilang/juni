@@ -2,7 +2,7 @@
 ParserRes ParserInline_whitespace(
 	ParserState state, ParserBranch *ctx, ParserSubrIO *io, ParserState_ValueHandler handler
 ) {
-	PDBG_ENTER(SourcePos_asFmt(&io->src_pos));
+	PDBG("whitespace@",SourcePos_asFmt(&io->src_pos));
 
 	auto const src = io->src;
 	auto const src_pos = io->src_pos;

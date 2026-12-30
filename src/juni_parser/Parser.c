@@ -15,6 +15,5 @@ ParserRes Parser_entry(ParserContext *ctx, ParserSubrIO *io) {
 
 	auto const res = ParserState_invoke(state, &branch, &state_io);
 
-	PDBG_EXIT();
-	return res;
+	PDBG_RETURN(res);
 }

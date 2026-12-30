@@ -32,18 +32,17 @@ ParserRes ParserState_None_valuehandler(
 	auto const vclass = ParserValue_class(value);
 	auto const extent = ParserValue_extent(value);
 
-	PDBG_ENTER();
-
-	PDBG_BEGIN(ParserValueClass_str[vclass]);
+	PDBG_BEGIN("handle ",ParserValueClass_str[vclass]);
 	if (extent)
-		PDBG_(" ",SourceExtent_asFmt(extent));
-
-	PDBG_END();
-
+		PDBG_("@",SourceExtent_asFmt(extent));
+	PDBG_(" ");
 
 	switch (vclass) {
 		case ParserValueClass_Type: {
 			auto const type = *(const Type*)ParserValue_value(value);
+
+			PDBG_END(Type_asFmt(type));
+
 			Rc rc;
 			if (!ParserValue_rc(value, &rc))
 				rc = ConstRc;
@@ -62,6 +61,7 @@ ParserRes ParserState_None_valuehandler(
 		}
 
 		default:
+			PDBG_END("??");
 	}
 
 	PDBG_RETURN(ParserRes_Reject);
@@ -71,5 +71,7 @@ ParserRes ParserState_None_valuehandler(
 ParserRes ParserState_None_invoke(
 	ParserState vthis, ParserBranch *ctx, ParserStateIO *io
 ) {
-	return ParserState_branch(vthis, ctx, io, &ParserState_None_valuehandler);
+	PDBG_ENTER();
+	auto const res =  ParserState_branch(vthis, ctx, io, &ParserState_None_valuehandler);
+	PDBG_RETURN(res);
 }

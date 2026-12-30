@@ -74,6 +74,18 @@ AlcRes TypeSet_init(TypeSet *this, Alc alc, TypeSetSize reserve) {
 }
 
 [[nodiscard]]
+AlcRes TypeSet_destroy(TypeSet *this) {
+	auto const elements = this->elements;
+	if (elements)
+		AlcRes_FWD(Alc_delete(this->alc, elements));
+
+	this->size = 0;
+	this->capacity = 0;
+
+	return AlcRes_Ok;
+}
+
+[[nodiscard]]
 AlcRes TypeSet_resize_(TypeSet *this, TypeSetSize new_capacity) {
 	auto const elements = this->elements;
 	AlcReq req =

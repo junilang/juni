@@ -2,6 +2,8 @@
 AlcRes TypeSet_add(
 	TypeSet *this, Type *types, TypeSetSize types_size, TypeSetArgs args
 ) {
+	PDBG_DISABLE;
+
 	PDBG_ENTER(types," ",types_size);
 
 	TypeSc const parent_sc = FIELD_GET(TypeSet_Sc, args);
@@ -108,4 +110,48 @@ AlcRes TypeSet_add(
 	}
 
 	PDBG_RETURN(AlcRes_Ok);
+}
+
+AlcRes TypeSet_export(const TypeSet *this, Alc alc, Type *out_type) {
+	auto const size = this->size;
+	if (size == 0) {
+		*out_type = NullType;
+		return AlcRes_Ok;
+	}
+
+	auto it = this->elements;
+
+	if (size == 1) {
+		auto const type = it->type;
+		auto const src = it->src;
+
+		AlcRes_FWD(Type_copy(type, alc, out_type));
+
+		if (src) *src = NullType;
+		return AlcRes_Ok;
+	}
+
+	UnionType *udata = AlcPtr_FWDRES(
+		Alc_invoke(alc,
+			AlcReq_new(UnionType_alcsize(size), _Alignof(UnionType), false),
+			nullptr, nullptr
+		)
+	);
+
+	auto const end = it + size;
+	auto dst = udata->elements;
+	for (; it < end; it++) {
+		auto const type = it->type;
+		auto const src = it->src;
+
+		AlcRes_FWD(Type_copy(type, alc, dst));
+		dst++;
+
+		if (src) *src = NullType;
+	}
+
+	udata->size = size;
+
+	*out_type = UnionType_asType(udata);
+	return AlcRes_Ok;
 }

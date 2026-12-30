@@ -73,6 +73,22 @@ ParserRes ParserRes_strip(ParserRes res) {
 	return res & FIELD_MASK(ParserRes_Origin);
 }
 
+bool ParserRes_isbad(ParserRes res) {
+	if (ParserRes_class(res) != ParserRes_Class_Internal)
+		return true;
+
+	switch (ParserRes_code(res)) {
+		case ParserRes_Internal_Accept:
+		case ParserRes_Internal_Reject:
+		case ParserRes_Internal_Ok:
+			return false;
+
+		default:
+	}
+
+	return true;
+}
+
 [[noreturn, gnu::noinline]]
 void ParserRes_panic_(ParserRes res, PANIC_ARGS) {
 	// TODO
@@ -92,27 +108,31 @@ void ParserRes_assert_(ParserRes res, PANIC_ARGS) {
 
 #define ParserRes_FWD(res) ({ \
 	ParserRes const res__ = (res); \
-	if (res__) return res__; \
+	if (res__) RETURN(res__); \
 })
 
-#define ParserRes_FWD_AlcRes(origin, res) ({ \
-	ParserRes_Origin const res_origin__ = (origin); \
+#define ParserRes_FWD_AlcRes(res) ({ \
 	AlcRes const res__ = (res); \
-	if (res__) return ( \
-		FIELD_SET(ParserRes_Code, res__) | \
-		FIELD_SET(ParserRes_Origin, res_origin__) | \
-		FIELD(ParserRes_Class, AlcRes) \
-	); \
+	if (res__) { \
+		ParserRes const pres__ = \
+			FIELD_SET(ParserRes_Code, res__) | \
+			FIELD_SET(ParserRes_Origin, res_origin) | \
+			FIELD(ParserRes_Class, AlcRes) \
+		; \
+		RETURN(pres__); \
+	} \
 })
 
-#define ParserRes_FWD_AlcPtr(origin, ptr) ({ \
-	ParserRes_Origin const res_origin__ = (origin); \
+#define ParserRes_FWD_AlcPtr(ptr) ({ \
 	AlcPtr const res_ptr__ = (ptr); \
 	auto const res__ = AlcPtr_getres(res_ptr__); \
-	if (res__) return  \
-		FIELD_SET(ParserRes_Code, res__) | \
-		FIELD_SET(ParserRes_Origin, res_origin__) | \
-		FIELD(ParserRes_Class, AlcRes) \
-	; \
+	if (res__) { \
+		ParserRes const pres__ = \
+			FIELD_SET(ParserRes_Code, res__) | \
+			FIELD_SET(ParserRes_Origin, res_origin) | \
+			FIELD(ParserRes_Class, AlcRes) \
+		; \
+		RETURN(pres__); \
+	} \
 	(Ptr)res_ptr__; \
 })

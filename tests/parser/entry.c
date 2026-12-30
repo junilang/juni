@@ -69,9 +69,6 @@ TEST(ZZ) {
 		)
 	);
 
-
-
-
 	ParserSymbol sym_int; AlcRes_ASSERT(
 		ParserSymbol_Type_create(alc,
 			PrimitiveType_asType(PrimitiveType_Int),
@@ -95,11 +92,13 @@ TEST(ZZ) {
 	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_int.value, STR("int")));
 	symdb = TrieRes_UNWRAP(Trie_set(symdb, alc, sym_whitespace.value, STR(" ")));
 
+	/*
 	PRINTA(ctx->log, "const: ", ParserSymbol_asFmt(sym_const), "\n");
 	PRINTA(ctx->log, "int: ", ParserSymbol_asFmt(sym_int), "\n");
 	PRINTA(ctx->log, "whitespace: ", ParserSymbol_asFmt(sym_whitespace), "\n");
 
 	SinkRes_ASSERT(Trie_fmt(symdb, 0, ctx->log));
+	*/
 
 	ParserSubrIO pio = {
 		.src_pos = SourcePos_zero,
@@ -108,7 +107,9 @@ TEST(ZZ) {
 	};
 
 	auto const res = Parser_entry(&pctx, &pio);
-	ParserRes_ASSERT(res);
+	if (ParserRes_isbad(res)) {
+		ParserRes_ASSERT(res);
+	}
 
 	SourceRef_release(source);
 

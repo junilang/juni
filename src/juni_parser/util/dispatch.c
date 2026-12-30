@@ -125,8 +125,6 @@ ParserRes ParserState_branch_(
 ParserRes ParserState_branch(
 	ParserState state, ParserBranch *ctx, ParserStateIO *io, ParserState_ValueHandler handler
 ) {
-	PDBG_ENTER(ParserState_asFmt(state));
-
 	ParserState_branch_State_ istate = {
 		.handler = handler,
 		.symdb = io->symdb,
