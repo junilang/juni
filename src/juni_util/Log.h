@@ -1,12 +1,8 @@
-typedef struct {
-} ILogEntry;
-
-enum {
-	ILogEntry_None_ID,
-	ILogEntry_reserved
+typedef u32 LogOutputArgs; enum {
+	FLAGS_DEF(LogOutput, Ansi)
 };
 
-IFACEDB(ILogEntry, u8, 8, ILogEntry_reserved);
+#include "LogEntry.h"
 
 typedef struct {
 	Alc alc;
